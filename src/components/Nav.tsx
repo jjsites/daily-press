@@ -36,7 +36,7 @@ export function Nav() {
   };
 
   return (
-    <header className={`nav ${scrolled ? 'nav--scrolled' : ''}`}>
+    <header className={`nav ${scrolled ? 'nav--scrolled' : ''} ${onHome && !scrolled && !open ? 'nav--light' : ''}`}>
       <div className="nav__inner">
         <a href={base} className="nav__logo" onClick={click(() => goTo('top'))} aria-label="The Daily Press, back to the top">
           <img src={asset('images/brand/logo-badge.webp')} width={44} height={44} alt="" />
@@ -66,7 +66,7 @@ export function Nav() {
         </nav>
 
         <div className="nav__end">
-          <span className={`status-dot ${status.open ? 'is-open' : ''}`} title={status.label} aria-hidden="true" />
+          <span className={`status-dot ${status.open ? 'is-open' : ''} ${status.label ? '' : 'is-pending'}`} title={status.label} aria-hidden="true" />
           <a className="btn btn--ink nav__cta" href={biz.orderUrl}>
             order ahead
           </a>

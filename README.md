@@ -30,13 +30,14 @@ Without a custom domain, CI reads the repo name and builds for `https://<owner>.
 - favicon set from one source (`public/images/brand/logo-square.png`): `favicon.ico`, 16/32 PNGs, apple touch icon, 192/512 and a maskable icon
 - `og/og-default.jpg`, rendered from the logo and the tagline
 - `site.webmanifest`, `robots.txt`, `sitemap.xml` with absolute URLs
-- per-route HTML (`/`, `/menu/`) with title, description, canonical, Open Graph and `CafeOrCoffeeShop` JSON-LD
+- per-route HTML (`/`, `/menu/`), pre-rendered with React on the server side so content shows before JavaScript loads, with title, description, canonical, Open Graph and `CafeOrCoffeeShop` JSON-LD
 - `404.html` so unknown paths still load the app and show the not found page
 
 ## Content
 
 - Menu data: `src/data/menu.ts` (90 items scraped from the cafe's order page)
-- Images: `public/images/menu` (product shots, named by item) and `public/images/brand`
+- Images: `public/images/menu` (product shots, named by item), `public/images/cutouts` (the hero drinks with the background removed) and `public/images/brand`
+- Hero drink carousel: `src/data/lineup.ts` (which drinks, colors, taglines, pairings)
 - Sources for every fact and image: `docs/SOURCES.md`
 
 Menu photos by saba productions.

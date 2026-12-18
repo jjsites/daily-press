@@ -1,7 +1,7 @@
 // Runs after `vite build`. Generates the SEO bundle into dist/:
 // favicons (from one source), OG image, manifest, robots, sitemap,
 // per-route HTML with meta + LocalBusiness JSON-LD, 404 fallback, CNAME.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
 import satori from 'satori';
@@ -131,6 +131,11 @@ function jsonLd() {
   };
 }
 
+// Fonts used above the fold, preloaded so the hero doesn't shift when they swap in.
+const fontPreloads = readdirSync(resolve(dist, 'assets'))
+  .filter((f) => /^(anton-latin-400-normal|instrument-serif-latin-400-normal|baloo-2-latin-wght-normal)-.*\.woff2$/.test(f))
+  .map((f) => `<link rel="preload" as="font" type="font/woff2" href="${basePath}assets/${f}" crossorigin />`);
+
 function headFor(route, { noindex = false } = {}) {
   const canonical = abs(route.path.replace(/^\//, ''));
   const og = abs('og/og-default.jpg');
@@ -159,20 +164,23 @@ function headFor(route, { noindex = false } = {}) {
     `<link rel="apple-touch-icon" href="${basePath}apple-touch-icon.png" />`,
     `<link rel="manifest" href="${basePath}site.webmanifest" />`,
     route.path === '/'
-      ? `<link rel="preload" as="image" href="${basePath}images/brand/hero-iced-latte-splash-640.webp" imagesrcset="${basePath}images/brand/hero-iced-latte-splash-640.webp 640w, ${basePath}images/brand/hero-iced-latte-splash.webp 1200w" imagesizes="(max-width: 900px) 80vw, 560px" fetchpriority="high" />`
+      ? `<link rel="preload" as="image" href="${basePath}images/cutouts/strawberry-matcha.webp" fetchpriority="high" />`
       : route.path === '/menu/'
         ? `<link rel="preload" as="image" href="${basePath}images/menu/americano.webp" imagesrcset="${basePath}images/menu/americano-sm.webp 420w, ${basePath}images/menu/americano.webp 828w" imagesizes="(max-width: 600px) 92vw, (max-width: 1000px) 45vw, 30vw" fetchpriority="high" />`
         : '',
+    ...fontPreloads,
     `<script type="application/ld+json">${JSON.stringify(jsonLd())}</script>`,
   ]
     .filter(Boolean)
     .join('\n    ');
 }
 
-function pages() {
+async function pages() {
   const template = readFileSync(out('index.html'), 'utf8');
+  const { render } = await import(resolve(root, 'dist-ssr/entry-server.js'));
   for (const route of config.routes) {
-    const html = template.replace('<!--head-meta-->', headFor(route));
+    const body = render(route.path);
+    const html = template.replace('<!--head-meta-->', headFor(route)).replace('<div id="root"></div>', `<div id="root">${body}</div>`);
     const dir = out(route.path.replace(/^\//, ''));
     mkdirSync(dir, { recursive: true });
     writeFileSync(resolve(dir, 'index.html'), html);
@@ -185,5 +193,5 @@ function pages() {
 await favicons();
 await ogImage();
 textFiles();
-pages();
+await pages();
 console.log(`postbuild done for ${url}`);

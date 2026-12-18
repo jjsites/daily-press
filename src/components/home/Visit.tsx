@@ -14,7 +14,7 @@ export function Visit() {
         <h2 id="visit-h" className="display">
           come by.
         </h2>
-        <p className={`visit__status ${status.open ? 'is-open' : ''}`}>
+        <p className={`visit__status ${status.open ? 'is-open' : ''} ${status.label ? '' : 'is-pending'}`}>
           <i aria-hidden="true" /> {status.label}
         </p>
         <address className="visit__addr">
@@ -65,7 +65,7 @@ export function Visit() {
         <table>
           <tbody>
             {week.map((d) => {
-              const today = biz.hours[status.day].day === d.day;
+              const today = status.day >= 0 && biz.hours[status.day].day === d.day;
               return (
                 <tr key={d.day} className={today ? 'is-today' : ''} aria-current={today ? 'date' : undefined}>
                   <th scope="row">

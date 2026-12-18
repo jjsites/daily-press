@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { scrollToSection } from './scroll';
 
 export const homeSections = [
+  { id: 'lineup', label: 'lineup' },
   { id: 'signatures', label: 'signatures' },
   { id: 'kitchen', label: 'kitchen' },
   { id: 'order', label: 'pickup' },

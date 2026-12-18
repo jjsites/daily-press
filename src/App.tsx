@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { LazyMotion, MotionConfig } from 'framer-motion';
 
@@ -9,8 +9,8 @@ import { OverlayScrollbar } from './components/OverlayScrollbar';
 import Home from './pages/Home';
 import { site } from './lib/site';
 
-const MenuPage = lazy(() => import('./pages/MenuPage'));
-const NotFound = lazy(() => import('./pages/NotFound'));
+import MenuPage from './pages/MenuPage';
+import NotFound from './pages/NotFound';
 
 function useRouteMeta() {
   const { pathname } = useLocation();
@@ -41,14 +41,12 @@ export default function App() {
       </a>
       <Nav />
       <main id="main" tabIndex={-1}>
-        <Suspense fallback={<div className="route-loading" />}>
-          <Routes>
+                  <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/menu" element={<MenuPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
-        </Suspense>
-      </main>
+              </main>
       <Footer />
       <OverlayScrollbar />
     </MotionConfig>

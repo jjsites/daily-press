@@ -4,11 +4,12 @@
   "description": "The Daily Press cafe, West Dearborn",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && node scripts/postbuild.mjs",
+    "build": "tsc && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/postbuild.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
     "framer-motion": "^15.0.3",
     "react": "^19.3.1",

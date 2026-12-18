@@ -17,7 +17,7 @@ Menu photos credit (from the cafe's about page): photos by saba productions.
 | Press pass points (25 to start, 50/100/150 tiers, birthday drink) | https://dailypresscafe.com/ and https://dailypresscafe.com/app |
 | Curbside spot on W Village Dr behind the back entrance, app coming soon | https://dailypresscafe.com/app |
 | Catering flow | https://dailypresscafe.com/catering |
-| Design inspiration (cinematic drink site, flavor switching, scroll motion) | https://www.instagram.com/reel/DgQE5V6t-Cs/ (page metadata only, video not downloaded) |
+| Design inspiration: color-per-drink carousel hero, giant word behind the cup, flying ingredients, flavor thumbnails with drag to explore, color menu cards, giant word marquee | https://www.instagram.com/reel/DgQE5V6t-Cs/ (video studied frame by frame, nothing from it is used on the site) |
 
 ## Images
 
@@ -77,3 +77,16 @@ Menu photos credit (from the cafe's about page): photos by saba productions.
 | `public/images/brand/sticker-egg-sandwiches.webp` | https://dailypresscafe.com/imagery/categories/egg-sandwiches.png |
 | `public/images/brand/latte-lineup.jpg` | https://dailypresscafe.com/photos/og-home.jpg |
 | `public/images/brand/logo-square.png` | https://dailypresscafe.com/icon.png |
+
+## Cutouts
+
+`public/images/cutouts/*.webp` are the cafe's own product photos with the background removed (rembg, isnet-general-use model), cropped and resized. Sources:
+
+| Cutout | Original menu photo |
+| --- | --- |
+| `public/images/cutouts/strawberry-matcha.webp` | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/2u7tIehABDXS-rdaTB275gjgjzkrZaDFqsdgpIIwrui.webp |
+| `public/images/cutouts/caramel-macchiato.webp` | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/jVYLijc4MAeO-TrZdnykbNp6Bd0UiwAD0FWlAIqI7wb.webp |
+| `public/images/cutouts/ube-latte.webp` | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/XizkIXHUsoBO-U0g3ZheKtLZcQGB9l9QmbVhUmeLqUl.webp |
+| `public/images/cutouts/mango-dragonfruit.webp` | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/Xh-ErNKvW1m_-v8vTkAI4zVFEmSE0AenDY0gcJA1Ffy.webp |
+| `public/images/cutouts/peach-sunrise.webp` | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/yuaHYCS7JTTC-9ZzQw3EHy6BmNm30fkeQemDEigf3V1.webp |
+| `public/images/cutouts/mint-lemonade.webp` | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/BKW0wyn3dORR-rWkaMSNL6ZqWaVfkswJtKLNvTPhlwA.webp |

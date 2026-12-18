@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Hero } from '../components/home/Hero';
-import { Ticker } from '../components/home/Ticker';
+import { WordMarquee } from '../components/home/WordMarquee';
+import { Lineup } from '../components/home/Lineup';
 import { Signatures } from '../components/home/Signatures';
 import { Kitchen } from '../components/home/Kitchen';
 import { BreakingNews, Matcha, OrderAhead, PressPass, Winter } from '../components/home/Features';
@@ -26,7 +27,8 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Ticker />
+      <WordMarquee />
+      <Lineup />
       <Signatures />
       <BreakingNews />
       <Kitchen />
