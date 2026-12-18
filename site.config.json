@@ -1,0 +1,52 @@
+{
+  "name": "The Daily Press",
+  "shortName": "Daily Press",
+  "tagline": "your cafe on michigan.",
+  "description": "The Daily Press is a cafe at 22001 Michigan Ave in West Dearborn. Signature lattes, samidori matcha, refreshers and sandwiches named like headlines, made to order.",
+  "customDomain": "",
+  "locale": "en_US",
+  "theme": {
+    "paper": "#FFF6D6",
+    "butter": "#FCE79A",
+    "ink": "#3A2418",
+    "matcha": "#7FA65A",
+    "berry": "#E8708A"
+  },
+  "business": {
+    "type": "CafeOrCoffeeShop",
+    "street": "22001 Michigan Ave, Suite 150",
+    "city": "Dearborn",
+    "neighborhood": "West Dearborn",
+    "region": "MI",
+    "postalCode": "48124",
+    "country": "US",
+    "phone": "(313) 722-4359",
+    "phoneE164": "+13137224359",
+    "email": "support@dailypresscafe.com",
+    "priceRange": "$",
+    "opened": "2026",
+    "orderUrl": "https://dailypresscafe.com/order",
+    "cateringUrl": "https://dailypresscafe.com/catering",
+    "jobsUrl": "https://dailypresscafe.com/jobs",
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=22001+Michigan+Ave+Suite+150+Dearborn+MI+48124",
+    "appleMapsUrl": "https://maps.apple.com/?q=The+Daily+Press&address=22001+Michigan+Ave,+Dearborn,+MI+48124",
+    "hours": [
+      { "day": "sunday", "open": "08:00", "close": "23:00" },
+      { "day": "monday", "open": "07:00", "close": "22:00" },
+      { "day": "tuesday", "open": "07:00", "close": "22:00" },
+      { "day": "wednesday", "open": "07:00", "close": "22:00" },
+      { "day": "thursday", "open": "07:00", "close": "22:00" },
+      { "day": "friday", "open": "07:00", "close": "22:00" },
+      { "day": "saturday", "open": "08:00", "close": "23:00" }
+    ]
+  },
+  "social": {
+    "instagram": "https://www.instagram.com/thedailypresscafe/",
+    "instagramHandle": "@thedailypresscafe"
+  },
+  "credit": { "label": "Built with care by JJ Site Design", "url": "https://jjsites.com" },
+  "routes": [
+    { "path": "/", "title": "The Daily Press · cafe on Michigan Ave, West Dearborn", "description": "Signature lattes, samidori matcha, refreshers and sandwiches named like headlines. 22001 Michigan Ave, West Dearborn. Order ahead for pickup or curbside." },
+    { "path": "/menu/", "title": "The menu · The Daily Press, West Dearborn", "description": "Every drink, sandwich and dessert at The Daily Press with prices. Spanish latte $7.75, The Headliner $12, matcha from $7.75." }
+  ]
+}
