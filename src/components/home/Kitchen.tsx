@@ -3,63 +3,53 @@ import { findItem } from '../../data/menu';
 import { money } from '../../lib/site';
 import { MenuPhoto } from '../Img';
 
-const lead = 'the-headliner';
-const stories = ['the-caprese-chronicle', 'the-daily-catch', 'the-italian-edition', 'the-daily-levant'];
-const briefs = ['cornacado', 'spicy-avo', 'build-your-own-egg-sandwich', 'brioche-french-toast-sticks'];
+const features = ['the-headliner', 'the-caprese-chronicle', 'the-daily-catch', 'the-italian-edition'];
+const more = ['cornacado', 'the-daily-levant', 'spicy-avo', 'classic-avo', 'build-your-own-egg-sandwich', 'brioche-french-toast-sticks'];
 
-const rise = { initial: { opacity: 0, y: 28 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-10% 0px' }, transition: { duration: 0.7, ease: [0.2, 0.7, 0.1, 1] } } as const;
+const rise = {
+  initial: { opacity: 0, y: 28 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '-8% 0px' },
+} as const;
 
 export function Kitchen() {
-  const l = findItem(lead);
   return (
-    <section id="kitchen" className="kitchen" aria-labelledby="kitchen-h">
-      <header className="kitchen__mast">
-        <p className="kitchen__rule">
-          <span>section b</span>
-          <span>the kitchen</span>
-          <span>$8.00 to $12.00</span>
-        </p>
-        <h2 id="kitchen-h" className="kitchen__title">
-          all the food that's fit to press.
+    <section id="kitchen" className="kt" aria-labelledby="kt-h">
+      <div className="sec-head">
+        <h2 id="kt-h" className="sec-title">
+          From the kitchen
         </h2>
-      </header>
-
-      <div className="kitchen__grid">
-        <m.article className="story story--lead" {...rise}>
-          <MenuPhoto image={l.image!} alt={`${l.name}: buffalo chicken sandwich with pepper jack and greens`} sizes="(max-width: 900px) 92vw, 55vw" className="story__img" />
-          <p className="story__kicker">lead story</p>
-          <h3 className="story__name">{l.name}</h3>
-          <p className="story__desc">{l.desc}</p>
-          <p className="story__price">{money(l.price)}</p>
-        </m.article>
-
-        <div className="kitchen__col">
-          {stories.map((id, n) => {
-            const s = findItem(id);
-            return (
-              <m.article key={id} className="story" {...rise} transition={{ ...rise.transition, delay: n * 0.06 }}>
-                <MenuPhoto image={s.image!} alt={s.name} sizes="(max-width: 900px) 40vw, 18vw" className="story__img" />
-                <div>
-                  <h3 className="story__name">{s.name}</h3>
-                  <p className="story__desc">{s.desc}</p>
-                  <p className="story__price">{money(s.price)}</p>
-                </div>
-              </m.article>
-            );
-          })}
-        </div>
+        <p className="sec-lede">The sandwiches are named like headlines, because the cafe is named after the morning paper. All of it is made to order.</p>
       </div>
 
-      <div className="briefs">
-        <p className="briefs__label">in brief</p>
-        <ul>
-          {briefs.map((id) => {
-            const b = findItem(id);
+      <ul className="kt__grid">
+        {features.map((id, k) => {
+          const it = findItem(id);
+          return (
+            <m.li key={id} className="food" {...rise} transition={{ duration: 0.7, delay: k * 0.06, ease: [0.2, 0.7, 0.1, 1] }}>
+              <div className="food__img">
+                <MenuPhoto defer image={it.image!} alt={it.name} sizes="(max-width: 640px) 90vw, (max-width: 1100px) 45vw, 24vw" />
+              </div>
+              <div className="food__body">
+                <h3 className="food__name">{it.name}</h3>
+                <p className="food__desc">{it.desc}</p>
+                <p className="food__price">{money(it.price)}</p>
+              </div>
+            </m.li>
+          );
+        })}
+      </ul>
+
+      <div className="kt__more">
+        <p className="kt__more-label">Also on the board</p>
+        <ul className="kt__list">
+          {more.map((id) => {
+            const it = findItem(id);
             return (
               <li key={id}>
-                <MenuPhoto image={b.image!} alt={b.name} sizes="(max-width: 700px) 44vw, 22vw" className="briefs__img" />
-                <span className="briefs__name">{b.name}</span>
-                <span className="briefs__price">{money(b.price)}</span>
+                <span className="kt__list-name">{it.name}</span>
+                <span className="kt__list-desc">{it.desc}</span>
+                <span className="kt__list-price">{money(it.price)}</span>
               </li>
             );
           })}

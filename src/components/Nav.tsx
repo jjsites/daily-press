@@ -13,17 +13,26 @@ export function Nav() {
   const goTo = useGoTo();
   const goRoute = useGoRoute();
   const active = useActiveSection(homeSections.map((s) => s.id), onHome);
+  const [overHero, setOverHero] = useState(onHome);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const status = useOpenStatus();
   const reduce = useReducedMotion();
 
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 24);
+    const on = () => {
+      setScrolled(window.scrollY > 8);
+      const hero = document.getElementById('top');
+      setOverHero(!!hero && onHome && hero.getBoundingClientRect().bottom > (window.innerWidth < 760 ? 64 : 76) + 8);
+    };
     on();
     window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
+    window.addEventListener('resize', on);
+    return () => {
+      window.removeEventListener('scroll', on);
+      window.removeEventListener('resize', on);
+    };
+  }, [onHome, pathname]);
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -34,67 +43,60 @@ export function Nav() {
     setOpen(false);
     fn();
   };
+  const links = [
+    ...homeSections.map((s) => ({ key: s.id, label: s.label, href: `${base}#${s.id}`, current: onHome && active === s.id, go: () => goTo(s.id) })),
+    { key: 'menu', label: 'Full menu', href: `${base}menu/`, current: onMenu, go: () => goRoute('/menu/') },
+  ];
+  const mode = overHero ? 'nav--hero' : 'nav--solid';
 
   return (
-    <header className={`nav ${scrolled ? 'nav--scrolled' : ''} ${onHome && !scrolled && !open ? 'nav--light' : ''}`}>
+    <header className={`nav ${mode} ${scrolled && overHero ? 'nav--lifted' : ''}`}>
       <div className="nav__inner">
         <a href={base} className="nav__logo" onClick={click(() => goTo('top'))} aria-label="The Daily Press, back to the top">
-          <img src={asset('images/brand/logo-badge.webp')} width={44} height={44} alt="" />
-          <span className="nav__wordmark">the daily press.</span>
+          <img src={asset('images/brand/logo-badge-144.webp')} width={36} height={36} alt="" />
+          <span>The Daily Press</span>
         </a>
 
         <nav aria-label="Main" className="nav__links">
           <ul>
-            {homeSections.map((s) => {
-              const isActive = onHome && active === s.id;
-              return (
-                <li key={s.id}>
-                  <a href={`${base}#${s.id}`} onClick={click(() => goTo(s.id))} aria-current={isActive ? 'true' : undefined} className={isActive ? 'is-active' : ''}>
-                    {isActive && <m.span layoutId="nav-pill" className="nav__pill" transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32 }} />}
-                    <span className="nav__label">{s.label}</span>
-                  </a>
-                </li>
-              );
-            })}
-            <li>
-              <a href={`${base}menu/`} onClick={click(() => goRoute('/menu/'))} aria-current={onMenu ? 'page' : undefined} className={onMenu ? 'is-active' : ''}>
-                {onMenu && <m.span layoutId="nav-pill" className="nav__pill" transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32 }} />}
-                <span className="nav__label">full menu</span>
-              </a>
-            </li>
+            {links.map((l) => (
+              <li key={l.key}>
+                <a href={l.href} onClick={click(l.go)} aria-current={l.current ? (l.key === 'menu' ? 'page' : 'true') : undefined}>
+                  {l.label}
+                  {l.current && <m.span layoutId="nav-underline" className="nav__underline" transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 36 }} />}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
 
         <div className="nav__end">
-          <span className={`status-dot ${status.open ? 'is-open' : ''} ${status.label ? '' : 'is-pending'}`} title={status.label} aria-hidden="true" />
-          <a className="btn btn--ink nav__cta" href={biz.orderUrl}>
-            order ahead
+          <a className="nav__order" href={biz.orderUrl}>
+            Order ahead
           </a>
           <button className="nav__burger" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(true)}>
-            <span className="sr-only">open menu</span>
-            <span aria-hidden="true" className="burger-lines" />
+            <span className="sr-only">Open menu</span>
+            <span aria-hidden="true" className="nav__burger-lines" />
           </button>
         </div>
       </div>
 
-      <MobileMenu open={open} onClose={() => setOpen(false)} items={[...homeSections.map((s) => ({ ...s, onSelect: () => goTo(s.id), href: `${base}#${s.id}`, current: onHome && active === s.id })), { id: 'menu', label: 'full menu', onSelect: () => goRoute('/menu/'), href: `${base}menu/`, current: onMenu }]} statusLabel={status.label} />
+      <MobileMenu open={open} onClose={() => setOpen(false)} links={links} statusLabel={status.label} />
     </header>
   );
 }
 
-type Item = { id: string; label: string; href: string; onSelect: () => void; current: boolean };
+type Link = { key: string; label: string; href: string; current: boolean; go: () => void };
 
-function MobileMenu({ open, onClose, items, statusLabel }: { open: boolean; onClose: () => void; items: Item[]; statusLabel: string }) {
+function MobileMenu({ open, onClose, links, statusLabel }: { open: boolean; onClose: () => void; links: Link[]; statusLabel: string }) {
   const panel = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const lastFocus = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
-    lastFocus.current = document.activeElement as HTMLElement;
+    const last = document.activeElement as HTMLElement | null;
     document.documentElement.classList.add('scroll-locked');
-    const t = window.setTimeout(() => panel.current?.querySelector<HTMLElement>('button, a')?.focus(), 30);
-
+    const t = window.setTimeout(() => panel.current?.querySelector<HTMLElement>('button, a')?.focus(), 40);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -102,14 +104,12 @@ function MobileMenu({ open, onClose, items, statusLabel }: { open: boolean; onCl
       }
       if (e.key === 'Tab' && panel.current) {
         const f = Array.from(panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
-        const first = f[0];
-        const last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
+        if (e.shiftKey && document.activeElement === f[0]) {
           e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
+          f[f.length - 1].focus();
+        } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) {
           e.preventDefault();
-          first.focus();
+          f[0].focus();
         }
       }
     };
@@ -118,12 +118,11 @@ function MobileMenu({ open, onClose, items, statusLabel }: { open: boolean; onCl
       window.clearTimeout(t);
       document.removeEventListener('keydown', onKey);
       document.documentElement.classList.remove('scroll-locked');
-      lastFocus.current?.focus({ preventScroll: true });
+      last?.focus({ preventScroll: true });
     };
   }, [open, onClose]);
 
-  const d = reduce ? 0 : 1;
-
+  const k = reduce ? 0 : 1;
   return (
     <AnimatePresence>
       {open && (
@@ -134,38 +133,40 @@ function MobileMenu({ open, onClose, items, statusLabel }: { open: boolean; onCl
           role="dialog"
           aria-modal="true"
           aria-label="Menu"
-          initial={{ clipPath: reduce ? 'circle(150% at 100% 0%)' : 'circle(0% at calc(100% - 40px) 36px)' }}
-          animate={{ clipPath: 'circle(150% at calc(100% - 40px) 36px)' }}
-          exit={{ clipPath: reduce ? 'circle(150% at 100% 0%)' : 'circle(0% at calc(100% - 40px) 36px)', opacity: reduce ? 0 : 1 }}
-          transition={{ duration: 0.55 * d, ease: [0.7, 0, 0.2, 1] }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 * k }}
         >
           <div className="mnav__top">
-            <span className="mnav__kicker">{statusLabel}</span>
+            <span className="mnav__status">{statusLabel}</span>
             <button className="mnav__close" onClick={onClose}>
-              <span className="sr-only">close menu</span>
-              <span aria-hidden="true">×</span>
+              <span className="sr-only">Close menu</span>
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
             </button>
           </div>
           <ul className="mnav__list">
-            {items.map((it, i) => (
-              <m.li key={it.id} initial={{ opacity: 0, y: 24 * d }} animate={{ opacity: 1, y: 0 }} transition={{ delay: (0.12 + i * 0.05) * d, duration: 0.4 * d }}>
+            {links.map((l, i) => (
+              <m.li key={l.key} initial={{ opacity: 0, y: 28 * k }} animate={{ opacity: 1, y: 0 }} transition={{ delay: (0.06 + i * 0.05) * k, duration: 0.45 * k, ease: [0.2, 0.7, 0.1, 1] }}>
                 <a
-                  href={it.href}
-                  aria-current={it.current ? 'true' : undefined}
+                  href={l.href}
+                  aria-current={l.current ? 'true' : undefined}
                   onClick={(e) => {
                     e.preventDefault();
                     onClose();
-                    window.setTimeout(it.onSelect, reduce ? 0 : 120);
+                    window.setTimeout(l.go, reduce ? 0 : 140);
                   }}
                 >
-                  {it.label}
+                  {l.label}
                 </a>
               </m.li>
             ))}
           </ul>
           <div className="mnav__foot">
-            <a className="btn btn--butter btn--lg" href={biz.orderUrl}>
-              order ahead
+            <a className="btn btn--accent" href={biz.orderUrl}>
+              Order ahead
             </a>
             <a className="mnav__phone" href={`tel:${biz.phoneE164}`}>
               {biz.phone}

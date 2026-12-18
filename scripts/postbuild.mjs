@@ -12,23 +12,23 @@ import { config, root, basePath, siteUrl } from './site.mjs';
 const dist = resolve(root, 'dist');
 const url = siteUrl();
 const b = config.business;
-const font = readFileSync(resolve(root, 'node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff'));
+const font = readFileSync(resolve(root, 'node_modules/@fontsource/anton/files/anton-latin-400-normal.woff'));
 const logoSrc = resolve(root, 'public/images/brand/logo-square.png');
 const out = (p) => resolve(dist, p);
 const abs = (p) => `${url}/${p.replace(/^\//, '')}`;
 
 async function renderSvg(node, width, height) {
-  const svg = await satori(node, { width, height, fonts: [{ name: 'Baloo', data: font, weight: 800, style: 'normal' }] });
+  const svg = await satori(node, { width, height, fonts: [{ name: 'Anton', data: font, weight: 400, style: 'normal' }] });
   return new Resvg(svg, { fitTo: { mode: 'width', value: width } }).render().asPng();
 }
 const h = (type, style, children) => ({ type, props: { style, children } });
 
 // ---------- favicons ----------
 async function favicons() {
-  // Tiny sizes get a bold "dp." mark, the full logo is unreadable at 16px.
+  // Tiny sizes get a bold "DP" mark, the full logo is unreadable at 16px.
   const mark = (size) =>
     renderSvg(
-      h('div', { width: size, height: size, display: 'flex', alignItems: 'center', justifyContent: 'center', background: config.theme.butter, borderRadius: size * 0.22, color: config.theme.ink, fontSize: size * 0.62, letterSpacing: -size * 0.04, fontFamily: 'Baloo', paddingTop: size * 0.08 }, 'dp.'),
+      h('div', { width: size, height: size, display: 'flex', alignItems: 'center', justifyContent: 'center', background: config.theme.butter, borderRadius: size * 0.22, color: config.theme.ink, fontSize: size * 0.66, letterSpacing: size * 0.01, fontFamily: 'Anton', paddingTop: size * 0.04 }, 'DP'),
       size,
       size,
     );
@@ -49,20 +49,20 @@ async function favicons() {
 
 // ---------- OG image: logo plus a huge tagline only ----------
 async function ogImage() {
-  const logo = `data:image/png;base64,${(await sharp(logoSrc).resize(300, 300).png().toBuffer()).toString('base64')}`;
+  const logo = `data:image/png;base64,${(await sharp(logoSrc).resize(280, 280).png().toBuffer()).toString('base64')}`;
   const png = await renderSvg(
-    h('div', { width: 1200, height: 630, display: 'flex', alignItems: 'center', background: config.theme.butter, padding: 70, gap: 56, fontFamily: 'Baloo', color: config.theme.ink }, [
-      { type: 'img', props: { src: logo, width: 300, height: 300, style: { borderRadius: 150, border: `8px solid ${config.theme.ink}` } } },
-      h('div', { display: 'flex', flexDirection: 'column', fontSize: 132, lineHeight: 0.88, letterSpacing: -4 }, [
-        h('span', {}, 'your cafe'),
-        h('span', {}, 'on michigan.'),
+    h('div', { width: 1200, height: 630, display: 'flex', alignItems: 'center', background: config.theme.green, padding: 76, gap: 60, fontFamily: 'Anton', color: config.theme.cream }, [
+      { type: 'img', props: { src: logo, width: 280, height: 280, style: { borderRadius: 140 } } },
+      h('div', { display: 'flex', flexDirection: 'column', fontSize: 128, lineHeight: 0.92, textTransform: 'uppercase' }, [
+        h('span', {}, 'Your cafe'),
+        h('span', { color: config.theme.butter }, 'on Michigan.'),
       ]),
     ]),
     1200,
     630,
   );
   mkdirSync(out('og'), { recursive: true });
-  await sharp(png).jpeg({ quality: 86 }).toFile(out('og/og-default.jpg'));
+  await sharp(png).jpeg({ quality: 88 }).toFile(out('og/og-default.jpg'));
 }
 
 // ---------- manifest, robots, sitemap ----------
@@ -133,7 +133,7 @@ function jsonLd() {
 
 // Fonts used above the fold, preloaded so the hero doesn't shift when they swap in.
 const fontPreloads = readdirSync(resolve(dist, 'assets'))
-  .filter((f) => /^(anton-latin-400-normal|instrument-serif-latin-400-normal|baloo-2-latin-wght-normal)-.*\.woff2$/.test(f))
+  .filter((f) => /^(anton-latin-400-normal|fraunces-latin-wght-normal|dm-sans-latin-wght-normal)-.*\.woff2$/.test(f))
   .map((f) => `<link rel="preload" as="font" type="font/woff2" href="${basePath}assets/${f}" crossorigin />`);
 
 function headFor(route, { noindex = false } = {}) {
@@ -143,7 +143,7 @@ function headFor(route, { noindex = false } = {}) {
     `<title>${esc(route.title)}</title>`,
     `<meta name="description" content="${esc(route.description)}" />`,
     noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${canonical}" />`,
-    `<meta name="theme-color" content="${config.theme.butter}" />`,
+    `<meta name="theme-color" content="${route.path === '/' ? config.theme.green : config.theme.paper}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="${esc(config.name)}" />`,
     `<meta property="og:locale" content="${config.locale}" />`,
@@ -164,7 +164,15 @@ function headFor(route, { noindex = false } = {}) {
     `<link rel="apple-touch-icon" href="${basePath}apple-touch-icon.png" />`,
     `<link rel="manifest" href="${basePath}site.webmanifest" />`,
     route.path === '/'
-      ? `<link rel="preload" as="image" href="${basePath}images/cutouts/strawberry-matcha.webp" fetchpriority="high" />`
+      ? [
+          ['plate', '(max-width: 759px) 60vh, (max-aspect-ratio: 16/9) 120vh, 68vw'],
+          ['cut', '(max-width: 759px) 100vh, (max-aspect-ratio: 16/9) 178vh, 100vw'],
+        ]
+          .map(
+            ([k, sizes]) =>
+              `<link rel="preload" as="image" href="${basePath}images/drinks/strawberry-matcha-${k}-1920.webp" imagesrcset="${[1280, 1920, 2560].map((w) => `${basePath}images/drinks/strawberry-matcha-${k}-${w}.webp ${w}w`).join(', ')}" imagesizes="${sizes}" fetchpriority="high" />`,
+          )
+          .join('\n    ')
       : route.path === '/menu/'
         ? `<link rel="preload" as="image" href="${basePath}images/menu/americano.webp" imagesrcset="${basePath}images/menu/americano-sm.webp 420w, ${basePath}images/menu/americano.webp 828w" imagesizes="(max-width: 600px) 92vw, (max-width: 1000px) 45vw, 30vw" fetchpriority="high" />`
         : '',

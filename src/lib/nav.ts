@@ -3,12 +3,10 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { scrollToSection } from './scroll';
 
 export const homeSections = [
-  { id: 'lineup', label: 'lineup' },
-  { id: 'signatures', label: 'signatures' },
-  { id: 'kitchen', label: 'kitchen' },
-  { id: 'order', label: 'pickup' },
-  { id: 'press-pass', label: 'press pass' },
-  { id: 'visit', label: 'visit' },
+  { id: 'drinks', label: 'Drinks' },
+  { id: 'kitchen', label: 'Kitchen' },
+  { id: 'story', label: 'Our story' },
+  { id: 'visit', label: 'Visit' },
 ];
 
 export const isHome = (pathname: string) => pathname === '/' || pathname === '';

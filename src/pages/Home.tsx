@@ -1,11 +1,10 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Hero } from '../components/home/Hero';
-import { WordMarquee } from '../components/home/WordMarquee';
-import { Lineup } from '../components/home/Lineup';
-import { Signatures } from '../components/home/Signatures';
+import { MenuCards } from '../components/home/MenuCards';
 import { Kitchen } from '../components/home/Kitchen';
-import { BreakingNews, Matcha, OrderAhead, PressPass, Winter } from '../components/home/Features';
+import { Story } from '../components/home/Story';
+import { OrderRewards } from '../components/home/OrderRewards';
 import { Visit } from '../components/home/Visit';
 import { scrollToSection } from '../lib/scroll';
 
@@ -27,15 +26,10 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <WordMarquee />
-      <Lineup />
-      <Signatures />
-      <BreakingNews />
+      <MenuCards />
       <Kitchen />
-      <Matcha />
-      <Winter />
-      <OrderAhead />
-      <PressPass />
+      <Story />
+      <OrderRewards />
       <Visit />
     </>
   );

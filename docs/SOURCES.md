@@ -11,15 +11,40 @@ Menu photos credit (from the cafe's about page): photos by saba productions.
 | Fact | Source |
 | --- | --- |
 | Address, phone, email, hours, Instagram handle | https://dailypresscafe.com/ and https://dailypresscafe.com/about |
-| Full menu, prices, descriptions, sold out frappes | https://dailypresscafe.com/order |
+| Full menu, prices, descriptions, sold out frappes, drink modifiers and their prices (milk, ice, sweetness, extras, boosters) | https://dailypresscafe.com/order (the page's embedded menu data) |
 | Name story, "photos by saba productions", opened 2026 | https://dailypresscafe.com/about |
 | Curbside news (launches Mon Dec 21), "we're open" post | https://dailypresscafe.com/news |
 | Press pass points (25 to start, 50/100/150 tiers, birthday drink) | https://dailypresscafe.com/ and https://dailypresscafe.com/app |
 | Curbside spot on W Village Dr behind the back entrance, app coming soon | https://dailypresscafe.com/app |
 | Catering flow | https://dailypresscafe.com/catering |
-| Design inspiration: color-per-drink carousel hero, giant word behind the cup, flying ingredients, flavor thumbnails with drag to explore, color menu cards, giant word marquee | https://www.instagram.com/reel/DgQE5V6t-Cs/ (video studied frame by frame, nothing from it is used on the site) |
+| Design inspiration: color-per-drink carousel hero, giant word behind the cup, flying ingredients, "make it yours" panel, flavor thumbnails with drag to explore, color menu cards, giant word marquee | https://www.instagram.com/reel/DgQE5V6t-Cs/ (video studied frame by frame, nothing from it is used on the site) |
 
 ## Images
+
+### Drink renders (`public/images/drinks/`)
+
+The six hero drinks are AI-styled renders built from the cafe's own product photos, so the cup, logo and drink layers match what they actually serve:
+
+1. The cafe's product photo for each drink (URLs below) was used as the reference image.
+2. Rendered with OpenAI gpt-image-2.5 (through ElevenLabs) on a solid backdrop with that drink's ingredients in mid-air, 4 variations each, best one picked.
+3. Upscaled 2x with Topaz Image Upscale v2 to 2560x1440.
+4. Cup and ingredients separated with rembg (isnet-general-use) into `*-cut-*.webp`; the cup area inpainted (OpenCV Telea) into a backdrop plate `*-plate-*.webp`.
+5. `*-card-cut.webp` and `*-thumb.webp` are crops of the same files. Page background colors are sampled from each render's edges.
+
+These are marketing renders, not photos of a specific cup. They should be approved by the cafe before going live on their domain.
+
+| Drink | Reference photo |
+| --- | --- |
+| Strawberry Matcha (`strawberry-matcha-*`) | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/2u7tIehABDXS-rdaTB275gjgjzkrZaDFqsdgpIIwrui.webp |
+| Caramel Macchiato (`caramel-macchiato-*`) | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/jVYLijc4MAeO-TrZdnykbNp6Bd0UiwAD0FWlAIqI7wb.webp |
+| Ube Latte (`ube-latte-*`) | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/XizkIXHUsoBO-U0g3ZheKtLZcQGB9l9QmbVhUmeLqUl.webp |
+| Mango Dragonfruit (`mango-dragonfruit-*`) | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/Xh-ErNKvW1m_-v8vTkAI4zVFEmSE0AenDY0gcJA1Ffy.webp |
+| Peach Sunrise (`peach-sunrise-*`) | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/yuaHYCS7JTTC-9ZzQw3EHy6BmNm30fkeQemDEigf3V1.webp |
+| Banana Bread Latte (`banana-bread-latte-*`) | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/jdZqwc0iqU10-fioccLhMZBdqNyub932lGFQXocWKDH.webp |
+
+### Menu photos (`public/images/menu/`)
+
+Photos by Saba Productions, downloaded from the cafe's image endpoint. `*-sm.webp` are 420px versions made locally.
 
 | Local file | Original URL |
 | --- | --- |
@@ -58,35 +83,11 @@ Menu photos credit (from the cafe's about page): photos by saba productions.
 | `public/images/menu/the-daily-catch.webp` | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/srfiAsKS03IA-6FmQDaYFHTtSD6QDaDDQArvkX6IMzc.webp |
 | `public/images/menu/the-italian-edition.webp` | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/ZpVcZVaYNSB8-CVYXK3L7NuaRUTTM1QIFIHfHCRTw3f.webp |
 | `public/images/menu/brioche-french-toast-sticks.webp` | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/YAmOISonuI9--wrs2viORM3RasMZgBYRzOj9AVf3Bq8.webp |
-| `public/images/brand/logo-badge.webp` | https://dailypresscafe.com/brand/badge.png |
-| `public/images/brand/hero-iced-latte-splash.webp` | https://dailypresscafe.com/imagery/hero-iced-splash.png |
-| `public/images/brand/hero-matcha-splash.webp` | https://dailypresscafe.com/imagery/drink-matcha-splash.png |
-| `public/images/brand/hero-strawberry-splash.webp` | https://dailypresscafe.com/imagery/drink-pink-splash.png |
-| `public/images/brand/pastry-coffee-stack.webp` | https://dailypresscafe.com/imagery/levitating-stack.png |
-| `public/images/brand/breaking-news-pastry-box.webp` | https://dailypresscafe.com/imagery/pastry-box-open.png |
-| `public/images/brand/order-ahead-drink-carrier.webp` | https://dailypresscafe.com/imagery/carrier-parade.png |
-| `public/images/brand/doodle-pattern.webp` | https://dailypresscafe.com/imagery/doodle-pattern.png |
-| `public/images/brand/sticker-desserts.webp` | https://dailypresscafe.com/imagery/categories/desserts.png |
-| `public/images/brand/sticker-coffee.webp` | https://dailypresscafe.com/imagery/categories/coffee.png |
-| `public/images/brand/sticker-signature-lattes.webp` | https://dailypresscafe.com/imagery/categories/signature-lattes.png |
-| `public/images/brand/sticker-refreshers.webp` | https://dailypresscafe.com/imagery/categories/refreshers.png |
-| `public/images/brand/sticker-sandwiches.webp` | https://dailypresscafe.com/imagery/categories/sandwiches.png |
-| `public/images/brand/sticker-avocado-toast.webp` | https://dailypresscafe.com/imagery/categories/avocado-toast.png |
-| `public/images/brand/sticker-breakfast.webp` | https://dailypresscafe.com/imagery/categories/breakfast.png |
-| `public/images/brand/sticker-frappes.webp` | https://dailypresscafe.com/imagery/categories/frappes.png |
-| `public/images/brand/sticker-egg-sandwiches.webp` | https://dailypresscafe.com/imagery/categories/egg-sandwiches.png |
-| `public/images/brand/latte-lineup.jpg` | https://dailypresscafe.com/photos/og-home.jpg |
-| `public/images/brand/logo-square.png` | https://dailypresscafe.com/icon.png |
 
-## Cutouts
+### Brand (`public/images/brand/`)
 
-`public/images/cutouts/*.webp` are the cafe's own product photos with the background removed (rembg, isnet-general-use model), cropped and resized. Sources:
-
-| Cutout | Original menu photo |
+| Local file | Original URL |
 | --- | --- |
-| `public/images/cutouts/strawberry-matcha.webp` | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/2u7tIehABDXS-rdaTB275gjgjzkrZaDFqsdgpIIwrui.webp |
-| `public/images/cutouts/caramel-macchiato.webp` | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/jVYLijc4MAeO-TrZdnykbNp6Bd0UiwAD0FWlAIqI7wb.webp |
-| `public/images/cutouts/ube-latte.webp` | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/XizkIXHUsoBO-U0g3ZheKtLZcQGB9l9QmbVhUmeLqUl.webp |
-| `public/images/cutouts/mango-dragonfruit.webp` | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/Xh-ErNKvW1m_-v8vTkAI4zVFEmSE0AenDY0gcJA1Ffy.webp |
-| `public/images/cutouts/peach-sunrise.webp` | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/yuaHYCS7JTTC-9ZzQw3EHy6BmNm30fkeQemDEigf3V1.webp |
-| `public/images/cutouts/mint-lemonade.webp` | https://ycqjy9bnmnuywowo.public.blob.vercel-storage.com/menu/BKW0wyn3dORR-rWkaMSNL6ZqWaVfkswJtKLNvTPhlwA.webp |
+| `public/images/brand/logo-badge-144.webp` | https://dailypresscafe.com/brand/badge.png (resized) |
+| `public/images/brand/logo-square.png` | https://dailypresscafe.com/icon.png (favicon and share image source) |
+| `public/images/brand/latte-lineup.jpg` | https://dailypresscafe.com/photos/og-home.jpg |

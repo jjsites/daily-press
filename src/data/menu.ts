@@ -1,12 +1,11 @@
 // Scraped from https://dailypresscafe.com/order on 2026-12-18. See docs/SOURCES.md.
 export type MenuItem = { id: string; name: string; price: number; desc?: string; cold?: boolean; soldOut?: boolean; image?: string };
-export type MenuCategory = { id: string; name: string; sticker: string; items: MenuItem[] };
+export type MenuCategory = { id: string; name: string; items: MenuItem[] };
 
 export const menu: MenuCategory[] = [
   {
     "id": "coffee",
     "name": "Coffee",
-    "sticker": "images/brand/sticker-coffee.webp",
     "items": [
       {
         "id": "espresso",
@@ -52,7 +51,6 @@ export const menu: MenuCategory[] = [
   {
     "id": "signature-lattes",
     "name": "Signature Lattes",
-    "sticker": "images/brand/sticker-signature-lattes.webp",
     "items": [
       {
         "id": "spanish-latte",
@@ -135,7 +133,6 @@ export const menu: MenuCategory[] = [
   {
     "id": "signature-matchas",
     "name": "Signature Matchas",
-    "sticker": "images/brand/sticker-signature-lattes.webp",
     "items": [
       {
         "id": "banana-bread-matcha",
@@ -203,7 +200,6 @@ export const menu: MenuCategory[] = [
   {
     "id": "refreshers",
     "name": "Refreshers",
-    "sticker": "images/brand/sticker-refreshers.webp",
     "items": [
       {
         "id": "mango-dragonfruit",
@@ -242,7 +238,6 @@ export const menu: MenuCategory[] = [
   {
     "id": "frappes",
     "name": "Frappes",
-    "sticker": "images/brand/sticker-frappes.webp",
     "items": [
       {
         "id": "oreo-frappe",
@@ -276,7 +271,6 @@ export const menu: MenuCategory[] = [
   {
     "id": "egg-sandwiches",
     "name": "Egg Sandwiches",
-    "sticker": "images/brand/sticker-egg-sandwiches.webp",
     "items": [
       {
         "id": "build-your-own-egg-sandwich",
@@ -290,7 +284,6 @@ export const menu: MenuCategory[] = [
   {
     "id": "avocado-toast",
     "name": "Avocado Toast",
-    "sticker": "images/brand/sticker-avocado-toast.webp",
     "items": [
       {
         "id": "classic-avo",
@@ -324,7 +317,6 @@ export const menu: MenuCategory[] = [
   {
     "id": "sandwiches",
     "name": "Sandwiches",
-    "sticker": "images/brand/sticker-sandwiches.webp",
     "items": [
       {
         "id": "the-headliner",
@@ -359,7 +351,6 @@ export const menu: MenuCategory[] = [
   {
     "id": "french-toast",
     "name": "French Toast",
-    "sticker": "images/brand/sticker-breakfast.webp",
     "items": [
       {
         "id": "brioche-french-toast-sticks",
@@ -373,7 +364,6 @@ export const menu: MenuCategory[] = [
   {
     "id": "desserts",
     "name": "Desserts",
-    "sticker": "images/brand/sticker-desserts.webp",
     "items": [
       {
         "id": "biscoff-milk-cake",
@@ -485,7 +475,6 @@ export const menu: MenuCategory[] = [
   {
     "id": "winter-edition",
     "name": "Winter Edition",
-    "sticker": "images/brand/sticker-coffee.webp",
     "items": [
       {
         "id": "smores-latte",
@@ -532,7 +521,6 @@ export const menu: MenuCategory[] = [
   {
     "id": "bakery-case-more",
     "name": "Bakery Case + More",
-    "sticker": "images/brand/sticker-desserts.webp",
     "items": [
       {
         "id": "quiche-spinach-feta",

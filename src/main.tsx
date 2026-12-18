@@ -1,24 +1,19 @@
-import { StrictMode } from 'react';
-import { createRoot, hydrateRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
-import '@fontsource-variable/baloo-2/wght.css';
+// Entry: styles load with the page; the app hydrates right after the first paint,
+// so the pre-rendered hero shows before any JavaScript work happens.
 import '@fontsource/anton/latin-400.css';
-import '@fontsource/instrument-serif/latin-400.css';
-import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource-variable/fraunces/wght.css';
+import '@fontsource-variable/dm-sans/wght.css';
 import './styles.css';
-import App from './App';
 
-const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
+let started = false;
+const start = () => {
+  if (started) return;
+  started = true;
+  import('./boot');
+};
 
-const root = document.getElementById('root')!;
-const app = (
-  <StrictMode>
-    <BrowserRouter basename={basename}>
-      <App />
-    </BrowserRouter>
-  </StrictMode>
-);
-
-// Routes are pre-rendered at build time; the 404 fallback page is not.
-if (root.hasChildNodes()) hydrateRoot(root, app);
-else createRoot(root).render(app);
+if (document.readyState === 'complete') start();
+else {
+  window.addEventListener('load', start, { once: true });
+  window.setTimeout(start, 2500);
+}

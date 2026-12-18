@@ -1,73 +1,73 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, m, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
-import { cutout, lineup, PICK_EVENT, thumb } from '../../data/lineup';
-import { asset, biz, money } from '../../lib/site';
-import { useOpenStatus } from '../../hooks/useOpenStatus';
-import { ParticleShape, particleSlots } from './Particles';
+import { cut, drinks, PICK_EVENT, plate, thumb } from '../../data/drinks';
+import { asset, money } from '../../lib/site';
+import { Customizer } from './Customizer';
+import { Sheet } from '../Sheet';
+import { scrollToSection } from '../../lib/scroll';
+import { biz } from '../../lib/site';
 
-const AUTO_MS = 6500;
-const ease = [0.7, 0, 0.2, 1] as const;
+const AUTO_MS = 7000;
+const EASE = [0.65, 0, 0.35, 1] as const;
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/**
- * Drink carousel hero: full-bleed color per drink, a giant word behind a floating cup,
- * flying ingredients, flavor thumbnails, drag or swipe to explore.
- */
+const srcset = (fn: (id: string, w: 1280 | 1920 | 2560) => string, id: string) =>
+  `${asset(fn(id, 1280))} 1280w, ${asset(fn(id, 1920))} 1920w, ${asset(fn(id, 2560))} 2560w`;
+// Desktop: the frame covers the hero. Phone: it sits in a band about 56% of the screen tall.
+const SIZES = '(max-width: 759px) 100vh, (max-aspect-ratio: 16/9) 178vh, 100vw';
+// The backdrop is mostly soft focus, so it can come in a size smaller than the cup layer.
+const PLATE_SIZES = '(max-width: 759px) 60vh, (max-aspect-ratio: 16/9) 120vh, 68vw';
+
 export function Hero() {
   const [[i, dir], setState] = useState<[number, number]>([0, 1]);
   const [auto, setAuto] = useState(true);
   const [paused, setPaused] = useState(false);
+  const [sheet, setSheet] = useState(false);
   const reduce = useReducedMotion();
-  const status = useOpenStatus();
   const ref = useRef<HTMLElement>(null);
-  const d = lineup[i];
-  const n = lineup.length;
+  const d = drinks[i];
+  const n = drinks.length;
 
-  const go = useCallback(
-    (to: number, direction?: number) => {
-      setState(([cur]) => {
-        const next = ((to % n) + n) % n;
-        if (next === cur) return [cur, 1];
-        return [next, direction ?? (next > cur ? 1 : -1)];
-      });
-    },
-    [n],
-  );
-  const step = useCallback((by: number) => setState(([cur]) => [(cur + by + n) % n, by]), [n]);
-  const stop = () => setAuto(false);
+  const go = useCallback((to: number) => setState(([cur]) => [((to % n) + n) % n, to >= cur ? 1 : -1]), [n]);
+  const step = useCallback((by: number) => setState(([cur]) => [(cur + by + n) % n, by > 0 ? 1 : -1]), [n]);
+  const takeOver = () => setAuto(false);
 
-  // Auto-advance like a reel until someone takes over.
   useEffect(() => {
-    if (!auto || paused || reduce) return;
+    if (!auto || paused || reduce || sheet) return;
     const t = window.setTimeout(() => step(1), AUTO_MS);
     return () => window.clearTimeout(t);
-  }, [i, auto, paused, reduce, step]);
+  }, [i, auto, paused, reduce, sheet, step]);
+
+  // The nav sits on top of the hero and takes its colors from the current drink.
+  useEffect(() => {
+    const r = document.documentElement.style;
+    r.setProperty('--hero-fg', d.fg);
+    r.setProperty('--hero-accent', d.accent);
+    r.setProperty('--hero-on-accent', d.onAccent);
+  }, [d]);
 
   // Arrow keys while the hero is on screen.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (t.closest('input, textarea, [role="listbox"], .mnav')) return;
+      if (t.closest('input, textarea, [role="listbox"], [role="dialog"]')) return;
       const r = ref.current?.getBoundingClientRect();
-      if (!r || r.bottom < 120) return;
-      if (e.key === 'ArrowRight') {
-        stop();
-        step(1);
-      } else if (e.key === 'ArrowLeft') {
-        stop();
-        step(-1);
+      if (!r || r.bottom < 160) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        takeOver();
+        step(e.key === 'ArrowRight' ? 1 : -1);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [step]);
 
-  // Lineup cards further down can pick a drink here.
+  // The menu cards can pick a drink here.
   useEffect(() => {
     const onPick = (e: Event) => {
-      const idx = lineup.findIndex((x) => x.id === (e as CustomEvent<string>).detail);
+      const idx = drinks.findIndex((x) => x.id === (e as CustomEvent<string>).detail);
       if (idx >= 0) {
-        stop();
+        takeOver();
         go(idx);
       }
     };
@@ -75,211 +75,250 @@ export function Hero() {
     return () => window.removeEventListener(PICK_EVENT, onPick);
   }, [go]);
 
-  // Warm the other cutouts once the page settles.
+  // Warm the next drink's layers once the page has finished loading.
   useEffect(() => {
-    const t = window.setTimeout(() => lineup.slice(1).forEach((x) => (new Image().src = asset(cutout(x.id)))), 1500);
-    return () => window.clearTimeout(t);
-  }, []);
+    const next = drinks[(i + 1) % n].id;
+    const w = window.innerWidth < 760 || window.devicePixelRatio < 1.5 ? 1920 : 2560;
+    let t = 0;
+    const warm = () => {
+      t = window.setTimeout(() => [plate(next, 1280), cut(next, w)].forEach((s) => (new Image().src = asset(s))), i === 0 ? 2500 : 600);
+    };
+    if (document.readyState === 'complete') warm();
+    else window.addEventListener('load', warm, { once: true });
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('load', warm);
+    };
+  }, [i, n]);
 
-  // Pointer parallax.
+  // Subtle pointer parallax: cup and word drift in opposite directions.
   const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 90, damping: 16 });
-  const sy = useSpring(my, { stiffness: 90, damping: 16 });
-  const cupX = useTransform(sx, [-1, 1], [-16, 16]);
-  const cupY = useTransform(sy, [-1, 1], [-10, 10]);
-  const cupR = useTransform(sx, [-1, 1], [-3, 3]);
-  const farX = useTransform(sx, [-1, 1], [36, -36]);
-  const farY = useTransform(sy, [-1, 1], [24, -24]);
-  const wordX = useTransform(sx, [-1, 1], [-24, 24]);
+  const sx = useSpring(mx, { stiffness: 60, damping: 18 });
+  const cupX = useTransform(sx, [-1, 1], [-14, 14]);
+  const wordX = useTransform(sx, [-1, 1], [22, -22]);
   const onMove = (e: React.PointerEvent) => {
     if (reduce || e.pointerType !== 'mouse') return;
-    const r = e.currentTarget.getBoundingClientRect();
-    mx.set(((e.clientX - r.left) / r.width) * 2 - 1);
-    my.set(((e.clientY - r.top) / r.height) * 2 - 1);
+    mx.set((e.clientX / window.innerWidth) * 2 - 1);
   };
 
-  const slide = (k: number) => (reduce ? 0 : k * dir);
-  const T = { duration: reduce ? 0.2 : 0.9, ease };
+  const T = reduce ? { duration: 0.25 } : { duration: 1.05, ease: EASE };
+  const vars = {
+    word: {
+      enter: (k: number) => (reduce ? { opacity: 0 } : { x: `${k * 38}%`, opacity: 0, filter: 'blur(18px)' }),
+      center: { x: '0%', opacity: 1, filter: 'blur(0px)' },
+      exit: (k: number) => (reduce ? { opacity: 0 } : { x: `${k * -38}%`, opacity: 0, filter: 'blur(18px)' }),
+    },
+    cup: {
+      enter: (k: number) => (reduce ? { opacity: 0 } : { x: `${k * 34}%`, rotate: k * 7, opacity: 0, filter: 'blur(14px)' }),
+      center: { x: '0%', rotate: 0, opacity: 1, filter: 'blur(0px)' },
+      exit: (k: number) => (reduce ? { opacity: 0 } : { x: `${k * -34}%`, rotate: k * -7, opacity: 0, filter: 'blur(14px)' }),
+    },
+    plate: { enter: { opacity: 0 }, center: { opacity: 1 }, exit: { opacity: 0 } },
+  };
 
   return (
     <m.section
       id="top"
       ref={ref}
-      className="dh"
+      className="hero"
       aria-roledescription="carousel"
-      aria-label="Drinks at The Daily Press"
-      animate={{ backgroundColor: d.bg }}
+      aria-label="Signature drinks"
+      initial={false}
+      animate={{ backgroundColor: d.bg, color: d.fg }}
       transition={T}
-      style={{ ['--accent' as string]: d.accent, ['--deep' as string]: d.bgDeep }}
+      style={{ ['--bg' as string]: d.bg, ['--fg' as string]: d.fg, ['--accent' as string]: d.accent, ['--on-accent' as string]: d.onAccent }}
       onPointerMove={onMove}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      <div className="dh__vignette" aria-hidden="true" />
-
-      {/* giant word */}
-      <m.div className="dh__word" aria-hidden="true" style={{ x: wordX }}>
-        <AnimatePresence initial={false} custom={dir} mode="popLayout">
-          <m.span
-            key={d.word}
-            initial={{ x: `${slide(-30)}%`, opacity: 0, filter: reduce ? 'none' : 'blur(12px)' }}
-            animate={{ x: '0%', opacity: 1, filter: 'blur(0px)' }}
-            exit={{ x: `${slide(30)}%`, opacity: 0, filter: reduce ? 'none' : 'blur(12px)' }}
-            transition={T}
-          >
-            {d.word}
-          </m.span>
-        </AnimatePresence>
-      </m.div>
-
-      <div className="dh__grid">
-        {/* left: copy */}
-        <div className="dh__copy" aria-live="polite">
-          <AnimatePresence initial={false} mode="wait">
-            <m.div key={d.id} initial={{ opacity: 0, y: reduce ? 0 : 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : -14 }} transition={{ duration: reduce ? 0.15 : 0.45, ease }}>
-              <p className="dh__eyebrow">
-                <span>{pad(i + 1)}</span>
-                <i aria-hidden="true" />
-                <span>{d.eyebrow}</span>
-              </p>
-              <h1 className="dh__name">{d.item.name}</h1>
-              <p className="dh__tagline">{d.tagline}</p>
-              <p className="dh__desc">{d.item.desc}</p>
-              <ul className="dh__chips">
-                {d.chips.map((c) => (
-                  <li key={c}>{c}</li>
-                ))}
-              </ul>
-              <p className="dh__price">
-                <span>from</span> {money(d.item.price)}
-              </p>
+      {/* layered media: plate, giant word, cup */}
+      <div className="hero__media">
+        <AnimatePresence initial={false} custom={dir}>
+          <m.div key={d.id} className="hero__layer" custom={dir}>
+            <m.img
+              className="hero__plate"
+              src={asset(plate(d.id, 1920))}
+              srcSet={srcset(plate, d.id)}
+              sizes={PLATE_SIZES}
+              width={2560}
+              height={1440}
+              alt=""
+              fetchPriority={i === 0 ? 'high' : 'auto'}
+              variants={vars.plate}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={reduce ? { duration: 0.25 } : { duration: 0.9, ease: 'easeInOut' }}
+            />
+            <m.div className="hero__word-wrap" style={{ x: wordX }} aria-hidden="true">
+              <m.span className="hero__word" style={{ color: d.wordColor }} custom={dir} variants={vars.word} initial="enter" animate="center" exit="exit" transition={T}>
+                {d.word}
+              </m.span>
             </m.div>
-          </AnimatePresence>
-          <div className="dh__ctas">
-            <a className="btn btn--accent btn--lg" href={biz.orderUrl}>
-              order ahead <span aria-hidden="true" className="btn__arrow">→</span>
-            </a>
-            <span className={`dh__status ${status.open ? 'is-open' : ''} ${status.label ? '' : 'is-pending'}`}>
-              <i aria-hidden="true" />
-              {status.label}
-            </span>
-          </div>
-        </div>
-
-        {/* center: cup + particles, draggable */}
+            <m.div className="hero__cup-wrap" style={{ x: cupX }}>
+              <div className="hero__cup-scale">
+              <m.img
+                className="hero__cup"
+                src={asset(cut(d.id, 1920))}
+                srcSet={srcset(cut, d.id)}
+                sizes={SIZES}
+                width={2560}
+                height={1440}
+                alt={`${d.item.name} in a Daily Press cup`}
+                fetchPriority={i === 0 ? 'high' : 'auto'}
+                draggable={false}
+                custom={dir}
+                variants={vars.cup}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={T}
+              />
+              </div>
+            </m.div>
+          </m.div>
+        </AnimatePresence>
+        {/* swipe / drag surface */}
         <m.div
-          className="dh__stage"
+          className="hero__drag"
+          aria-hidden="true"
           drag={reduce ? false : 'x'}
           dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={0.18}
+          dragElastic={0.12}
+          dragMomentum={false}
           onDragEnd={(_, info) => {
-            if (Math.abs(info.offset.x) > 70 || Math.abs(info.velocity.x) > 500) {
-              stop();
+            if (Math.abs(info.offset.x) > 60 || Math.abs(info.velocity.x) > 450) {
+              takeOver();
               step(info.offset.x < 0 ? 1 : -1);
             }
           }}
-        >
-          <m.div className="dh__glow" aria-hidden="true" animate={{ backgroundColor: d.accent }} transition={T} />
-          <m.div className="dh__far" style={{ x: farX, y: farY }} aria-hidden="true">
-            <AnimatePresence initial={false} custom={dir}>
-              {d.particles.map((p, k) => {
-                const s = particleSlots[k];
-                return (
-                  <m.span
-                    key={`${d.id}-${k}`}
-                    className={`dh__particle dh__particle--${k}`}
-                    style={{ left: `${50 + s.x}%`, top: `${50 + s.y}%`, width: s.s, height: s.s, marginLeft: -s.s / 2, marginTop: -s.s / 2 }}
-                    initial={reduce ? { opacity: 0 } : { opacity: 0, x: 260 * dir, y: 40, rotate: s.r - 90 * dir, scale: 0.4 }}
-                    animate={{ opacity: 1, x: 0, y: 0, rotate: s.r, scale: 1 }}
-                    exit={reduce ? { opacity: 0 } : { opacity: 0, x: -260 * dir, y: -40, rotate: s.r + 90 * dir, scale: 0.4 }}
-                    transition={{ duration: reduce ? 0.2 : 0.95, delay: reduce ? 0 : s.d, ease }}
-                  >
-                    <span className="dh__bob" style={{ animationDelay: `${k * -0.7}s` }}>
-                      <ParticleShape kind={p} accent={d.accent} />
-                    </span>
-                  </m.span>
-                );
-              })}
-            </AnimatePresence>
-          </m.div>
-          <m.div className="dh__cup" style={{ x: cupX, y: cupY, rotate: cupR }}>
-            <AnimatePresence initial={false} custom={dir} mode="popLayout">
-              <m.img
-                key={d.id}
-                src={asset(cutout(d.id))}
-                width={d.id === 'peach-sunrise' || d.id === 'mint-lemonade' || d.id === 'mango-dragonfruit' ? 330 : 432}
-                height={640}
-                alt={`${d.item.name} in a Daily Press cup`}
-                draggable={false}
-                fetchPriority={i === 0 ? 'high' : 'auto'}
-                initial={reduce ? { opacity: 0 } : { opacity: 0, x: 380 * dir, rotate: 14 * dir, scale: 0.86, filter: 'blur(10px)' }}
-                animate={{ opacity: 1, x: 0, rotate: 0, scale: 1, filter: 'blur(0px)' }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, x: -380 * dir, rotate: -14 * dir, scale: 0.86, filter: 'blur(10px)' }}
-                transition={T}
-              />
-            </AnimatePresence>
-          </m.div>
-          <div className="dh__shadow" aria-hidden="true" />
-        </m.div>
+        />
+      </div>
+      <div className="hero__scrim" aria-hidden="true" />
 
-        {/* right: pair it with */}
-        <aside className="dh__panel" aria-label={`Pairs well with the ${d.item.name}`}>
-          <p className="dh__panel-h">pair it with</p>
+      <div className="hero__grid">
+        <div className="hero__copy" aria-live="polite">
+          <p className="hero__mprice" aria-hidden="true">
+            <span>From</span>
+            {money(d.item.price)}
+          </p>
           <AnimatePresence initial={false} mode="wait">
-            <m.ul key={d.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.3 }}>
-              {d.pairItems.map((p) => (
-                <li key={p.id}>
-                  <span>{p.name}</span>
-                  <span>{money(p.price)}</span>
-                </li>
+            <m.div
+              key={d.id}
+              initial="out"
+              animate="in"
+              exit="gone"
+              variants={{ in: { transition: { staggerChildren: reduce ? 0 : 0.06, delayChildren: reduce ? 0 : 0.25 } } }}
+            >
+              {[
+                <p key="e" className="hero__eyebrow">
+                  <span>{pad(i + 1)}</span>
+                  <i aria-hidden="true" />
+                  <span>{d.eyebrow}</span>
+                </p>,
+                <h1 key="n" className="hero__name">
+                  {d.item.name}
+                </h1>,
+                <p key="t" className="hero__tagline">
+                  {d.tagline}
+                </p>,
+                <p key="d" className="hero__desc">
+                  {d.item.desc}
+                </p>,
+                <ul key="c" className="hero__chips">
+                  {d.chips.map((c) => (
+                    <li key={c}>{c}</li>
+                  ))}
+                </ul>,
+                <p key="p" className="hero__price">
+                  <span>From</span>
+                  {money(d.item.price)}
+                </p>,
+              ].map((el, k) => (
+                <m.div
+                  key={k}
+                  variants={{
+                    out: reduce ? { opacity: 0 } : { opacity: 0, y: 18 },
+                    in: { opacity: 1, y: 0, transition: { duration: reduce ? 0.2 : 0.6, ease: [0.2, 0.7, 0.1, 1] } },
+                    gone: { opacity: 0, y: reduce ? 0 : -10, transition: { duration: reduce ? 0.1 : 0.22 } },
+                  }}
+                >
+                  {el}
+                </m.div>
               ))}
-            </m.ul>
+            </m.div>
           </AnimatePresence>
-          <div className="dh__panel-foot">
-            <span>ready in about 15 min</span>
-            <a href={biz.orderUrl} className="dh__panel-btn">
-              add to order
+          <div className="hero__ctas">
+            <button type="button" className="hero__btn hero__btn--solid hero__btn--sheet" onClick={() => setSheet(true)}>
+              Make it yours
+            </button>
+            <a className="hero__btn hero__btn--solid hero__btn--order" href={biz.orderUrl}>
+              Order ahead
+            </a>
+            <a
+              className="hero__btn hero__btn--ghost"
+              href={`${import.meta.env.BASE_URL}#drinks`}
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('drinks');
+              }}
+            >
+              See all drinks
             </a>
           </div>
+        </div>
+
+        <aside className="hero__panel" aria-label={`Customize the ${d.item.name}`}>
+          <Customizer key={d.id} drink={d} idPrefix="hp" />
         </aside>
       </div>
 
-      {/* bottom: thumbnails + counter */}
-      <div className="dh__rail">
-        <button className="dh__arrow" onClick={() => (stop(), step(-1))}>
-          <span className="sr-only">previous drink</span>
-          <span aria-hidden="true">←</span>
-        </button>
-        <div className="dh__thumbs" role="group" aria-label="Pick a drink">
-          {lineup.map((x, k) => (
+      {/* bottom rail */}
+      <div className="hero__rail">
+        <div className="hero__count" aria-hidden="true">
+          <b>{pad(i + 1)}</b>
+          <span>/ {pad(n)}</span>
+        </div>
+        <div className="hero__thumbs" role="group" aria-label="Pick a drink">
+          <button type="button" className="hero__arrow" onClick={() => (takeOver(), step(-1))} aria-label="Previous drink">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+              <path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          {drinks.map((x, k) => (
             <button
               key={x.id}
-              className={`dh__thumb ${k === i ? 'is-on' : ''}`}
-              aria-pressed={k === i}
+              type="button"
+              className={`hero__thumb ${k === i ? 'is-on' : ''}`}
               aria-label={x.item.name}
-              onClick={() => {
-                stop();
-                go(k);
-              }}
-              style={{ ['--tbg' as string]: x.bg }}
+              aria-pressed={k === i}
+              onClick={() => (takeOver(), go(k))}
             >
-              <img src={asset(thumb(x.id))} width={48} height={72} alt="" loading="lazy" />
-              {k === i && auto && !reduce && <span key={`${i}-${paused}`} className={`dh__timer ${paused ? 'is-paused' : ''}`} style={{ animationDuration: `${AUTO_MS}ms` }} />}
+              <img src={asset(thumb(x.id))} width={88} height={88} alt="" loading="lazy" />
+              {k === i && auto && !reduce && (
+                <svg className={`hero__ring ${paused || sheet ? 'is-paused' : ''}`} key={`${i}`} viewBox="0 0 52 52" aria-hidden="true" style={{ animationDuration: `${AUTO_MS}ms` }}>
+                  <circle cx="26" cy="26" r="24.5" pathLength="100" />
+                </svg>
+              )}
             </button>
           ))}
+          <button type="button" className="hero__arrow" onClick={() => (takeOver(), step(1))} aria-label="Next drink">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+              <path d="M7.5 4.5 13 10l-5.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
         </div>
-        <button className="dh__arrow" onClick={() => (stop(), step(1))}>
-          <span className="sr-only">next drink</span>
-          <span aria-hidden="true">→</span>
-        </button>
-        <p className="dh__count" aria-hidden="true">
-          <b>{pad(i + 1)}</b> / {pad(n)}
-          <span>drag to explore</span>
+        <p className="hero__hint" aria-hidden="true">
+          <i />
+          Drag to explore
         </p>
       </div>
+
+      <Sheet open={sheet} onClose={() => setSheet(false)} label={`Customize the ${d.item.name}`} style={{ ['--accent' as string]: d.accent, ['--on-accent' as string]: d.onAccent, ['--bg' as string]: d.bg, ['--fg' as string]: d.fg }}>
+        <Customizer key={d.id} drink={d} idPrefix="hs" />
+      </Sheet>
     </m.section>
   );
 }
